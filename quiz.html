@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis PAI Kelas X - Modern Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #f0fdf4, #dcfce7, #f0fdf4);
+        }
+
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .option-node {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-node:active {
+            transform: scale(0.98);
+        }
+
+        .progress-pill {
+            transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- App Container -->
+    <main class="w-full max-w-2xl">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="quiz-card rounded-[2.5rem] p-10 shadow-2xl text-center">
+            <div class="inline-flex p-5 bg-emerald-600 rounded-3xl mb-8 shadow-xl shadow-emerald-200">
+                <i class="fas fa-star-and-crescent text-4xl text-white"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold text-slate-800 mb-3 tracking-tight">STS Genap PAI</h1>
+            <p class="text-slate-500 mb-10 leading-relaxed text-lg">Uji pemahamanmu mengenai materi Akhlak Mahmudah, Pergaulan Bebas, dan Hakikat Mencintai Allah.</p>
+            
+            <div class="space-y-4 mb-10">
+                <div class="flex items-center justify-between p-5 bg-white/50 rounded-2xl border border-emerald-100">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-list-ol text-emerald-600"></i>
+                        </div>
+                        <span class="font-semibold text-slate-700">Total Soal</span>
+                    </div>
+                    <span class="bg-emerald-600 text-white px-4 py-1 rounded-full text-sm font-bold">15 Butir</span>
+                </div>
+                <div class="flex items-center justify-between p-5 bg-white/50 rounded-2xl border border-emerald-100">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-clock text-emerald-600"></i>
+                        </div>
+                        <span class="font-semibold text-slate-700">Durasi</span>
+                    </div>
+                    <span class="bg-emerald-600 text-white px-4 py-1 rounded-full text-sm font-bold">60 Menit</span>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="group relative w-full inline-flex items-center justify-center px-8 py-4 font-bold text-white transition-all duration-200 bg-emerald-600 font-pj rounded-2xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-600 hover:bg-emerald-700 shadow-xl shadow-emerald-200">
+                MULAI UJIAN <i class="fas fa-chevron-right ml-3 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Top Bar -->
+            <div class="flex items-center justify-between mb-6 px-2">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white px-4 py-2 rounded-2xl shadow-sm border border-emerald-100 font-bold text-emerald-700">
+                        <span id="current-question-num">1</span> <span class="text-slate-300 mx-1">/</span> 15
+                    </div>
+                </div>
+                <div id="timer" class="bg-white px-4 py-2 rounded-2xl shadow-sm border border-red-100 font-mono font-bold text-red-500">
+                    59:59
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="w-full bg-white rounded-full h-3 mb-8 shadow-sm p-1 border border-emerald-50">
+                <div id="progress-bar" class="progress-pill bg-emerald-500 h-full rounded-full" style="width: 0%"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="quiz-card rounded-[2.5rem] p-8 md:p-10 shadow-2xl">
+                <div id="question-container">
+                    <h3 id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-8 leading-tight">
+                        ...
+                    </h3>
+                    <div id="options-container" class="space-y-4">
+                        <!-- JS Injected -->
+                    </div>
+                </div>
+                
+                <div class="mt-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <p id="multi-instruction" class="text-sm text-orange-500 font-medium flex items-center hidden">
+                        <i class="fas fa-info-circle mr-2"></i> Pilih beberapa jawaban benar
+                    </p>
+                    <button id="next-btn" onclick="handleNext()" disabled class="w-full md:w-auto px-10 py-4 bg-slate-200 text-slate-400 font-bold rounded-2xl cursor-not-allowed transition-all">
+                        BERIKUTNYA
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden quiz-card rounded-[2.5rem] p-10 shadow-2xl text-center">
+            <h2 class="text-2xl font-bold text-slate-800 mb-8">Hasil Evaluasi</h2>
+            
+            <div class="relative w-48 h-48 mx-auto mb-10">
+                <svg class="w-full h-full" viewBox="0 0 36 36">
+                    <path class="text-emerald-50 stroke-current" stroke-width="3" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path id="score-circle-path" class="text-emerald-500 stroke-current" stroke-width="3" stroke-dasharray="0, 100" stroke-linecap="round" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="final-score" class="text-5xl font-extrabold text-slate-800 tracking-tighter">0</span>
+                    <span class="text-slate-400 font-semibold text-xs uppercase tracking-widest">Skor Akhir</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-10">
+                <div class="p-5 bg-emerald-50 rounded-[1.5rem] border border-emerald-100">
+                    <p class="text-emerald-600 text-xs font-bold uppercase mb-1">Benar</p>
+                    <p id="correct-count" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
+                <div class="p-5 bg-red-50 rounded-[1.5rem] border border-red-100">
+                    <p class="text-red-600 text-xs font-bold uppercase mb-1">Salah</p>
+                    <p id="wrong-count" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full py-4 bg-slate-800 text-white rounded-2xl font-bold hover:bg-slate-900 shadow-lg transition-all">
+                COBA LAGI
+            </button>
+        </div>
+
+        <!-- Watermark Footer -->
+        <footer class="mt-12 text-center">
+            <p class="text-slate-400 text-sm font-medium">Crafted by <span class="text-emerald-600 font-bold">ozanptrdev_</span></p>
+        </footer>
+    </main>
+
+    <script>
+        const questions = [
+            {
+                type: 'PG',
+                question: "Salah satu hikmah menjauhi pergaulan bebas dan zina menurut ajaran Islam adalah...",
+                options: [
+                    "Meningkatkan gengsi di masyarakat",
+                    "Menjaga keturunan dan martabat diri",
+                    "Memudahkan mencari pekerjaan",
+                    "Menambah teman di lingkungan baru",
+                    "Mengikuti aturan hukum positif saja"
+                ],
+                answer: 1
+            },
+            {
+                type: 'PG',
+                question: "Sifat takut kepada Allah (Khauf) seharusnya dibarengi dengan sifat Raja', yang artinya...",
+                options: [
+                    "Berprasangka buruk pada takdir",
+                    "Berharap akan rahmat Allah",
+                    "Merasa paling benar sendiri",
+                    "Takut akan kemiskinan",
+                    "Benci kepada sesama muslim"
+                ],
+                answer: 1
+            },
+            {
+                type: 'PG',
+                question: "Sikap berani membela kebenaran dengan pertimbangan akal sehat dalam Islam disebut...",
+                options: [
+                    "Ghadab",
+                    "Syaja'ah",
+                    "Nifaq",
+                    "Riya'",
+                    "Takabur"
+                ],
+                answer: 1
+            },
+            {
+                type: 'PG',
+                question: "Menahan diri dari amarah dan dorongan hawa nafsu disebut dengan...",
+                options: [
+                    "Mujahadah an-Nafs",
+                    "Tawakkal",
+                    "Istiqomah",
+                    "Ujub",
+                    "Namimah"
+                ],
+                answer: 0
+            },
+            {
+                type: 'PG',
+                question: "Menyerahkan segala urusan kepada Allah SWT setelah berikhtiar secara maksimal adalah pengertian...",
+                options: [
+                    "Khauf",
+                    "Tawakkal",
+                    "Sabar",
+                    "Qana'ah",
+                    "Ikhlas"
+                ],
+                answer: 1
+            },
+            {
+                type: 'PGK',
+                question: "Manakah yang termasuk upaya nyata menghindari Ghadab (marah)? (Pilih 2 jawaban)",
+                options: [
+                    "Membaca Ta'awudz",
+                    "Membalas dengan kata-kata kasar",
+                    "Segera mengambil air wudhu",
+                    "Mencari-cari kesalahan orang lain",
+                    "Berteriak sekeras mungkin"
+                ],
+                answer: [0, 2]
+            },
+            {
+                type: 'PGK',
+                question: "Berikut ini adalah tanda-tanda seseorang memiliki sifat Syaja'ah... (Pilih 2 jawaban)",
+                options: [
+                    "Berani mengakui kesalahan",
+                    "Berani berkelahi di jalanan",
+                    "Teguh memegang rahasia",
+                    "Berani menghina orang lemah",
+                    "Selalu menang dalam perdebatan"
+                ],
+                answer: [0, 2]
+            },
+            {
+                type: 'PGK',
+                question: "Kandungan QS. Al-Isra' ayat 32 menyebutkan bahwa zina adalah... (Pilih 2 jawaban)",
+                options: [
+                    "Perbuatan yang keji",
+                    "Jalan yang sangat buruk",
+                    "Perbuatan yang biasa saja",
+                    "Hanya dilarang di masjid",
+                    "Boleh dilakukan asal suka sama suka"
+                ],
+                answer: [0, 1]
+            },
+            {
+                type: 'BS',
+                question: "Tawakkal berarti pasrah total kepada Allah tanpa perlu melakukan usaha apa pun.",
+                options: ["BENAR", "SALAH"],
+                answer: 1
+            },
+            {
+                type: 'BS',
+                question: "Menutup aurat merupakan salah satu langkah preventif menjauhi zina.",
+                options: ["BENAR", "SALAH"],
+                answer: 0
+            },
+            {
+                type: 'BS',
+                question: "Sifat Khauf membuat seorang mukmin merasa optimis akan ampunan Allah.",
+                options: ["BENAR", "SALAH"],
+                answer: 1
+            },
+            {
+                type: 'PG',
+                question: "Istilah 'Mujahadah an-Nafs' sering juga disebut dengan jihad akbar karena melawan...",
+                options: [
+                    "Musuh di medan perang",
+                    "Hawa nafsu diri sendiri",
+                    "Orang-orang munafik",
+                    "Kemiskinan ekonomi",
+                    "Ketidakadilan hukum"
+                ],
+                answer: 1
+            },
+            {
+                type: 'PG',
+                question: "Bagaimana cara menyeimbangkan sifat Khauf dan Raja'?",
+                options: [
+                    "Hanya takut saja tanpa berharap",
+                    "Hanya berharap tanpa ada rasa takut",
+                    "Takut akan siksa namun tetap optimis mengharap rahmat",
+                    "Mengabaikan keduanya",
+                    "Melakukan maksiat sambil berharap diampuni"
+                ],
+                answer: 2
+            },
+            {
+                type: 'PG',
+                question: "Ghadab atau marah yang diperbolehkan dalam Islam adalah marah karena...",
+                options: [
+                    "Kepentingan pribadi",
+                    "Harta bendanya diambil",
+                    "Agama dan kehormatan Allah dilecehkan",
+                    "Kalah dalam perlombaan",
+                    "Dihina teman sebangku"
+                ],
+                answer: 2
+            },
+            {
+                type: 'PG',
+                question: "Intisari dari tawakkal yang benar adalah...",
+                options: [
+                    "Usaha + Doa + Pasrah",
+                    "Pasrah + Diam",
+                    "Usaha saja",
+                    "Doa saja",
+                    "Menyalahkan takdir"
+                ],
+                answer: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let selectedOptions = [];
+        let timerSeconds = 3600;
+        let timerInterval;
+
+        function startQuiz() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            startTimer();
+            loadQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                let mins = Math.floor(timerSeconds / 60);
+                let secs = timerSeconds % 60;
+                document.getElementById('timer').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            selectedOptions = [];
+            
+            document.getElementById('current-question-num').innerText = currentQuestion + 1;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion) / questions.length) * 100}%`;
+            
+            document.getElementById('question-text').innerText = q.question;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            const instruction = document.getElementById('multi-instruction');
+            q.type === 'PGK' ? instruction.classList.remove('hidden') : instruction.classList.add('hidden');
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = `option-node group flex items-center p-5 border-2 border-white bg-white/40 rounded-2xl cursor-pointer hover:bg-emerald-50 hover:border-emerald-200 transition-all`;
+                btn.innerHTML = `
+                    <div class="opt-indicator w-8 h-8 flex-shrink-0 rounded-xl bg-white text-slate-400 border border-slate-100 flex items-center justify-center font-bold mr-4 group-hover:bg-emerald-500 group-hover:text-white transition-all">
+                        ${String.fromCharCode(65 + idx)}
+                    </div>
+                    <span class="text-slate-700 font-semibold">${opt}</span>
+                `;
+                btn.onclick = () => selectOption(idx, btn);
+                container.appendChild(btn);
+            });
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = "w-full md:w-auto px-10 py-4 bg-slate-200 text-slate-400 font-bold rounded-2xl cursor-not-allowed";
+        }
+
+        function selectOption(idx, element) {
+            const q = questions[currentQuestion];
+            const indicator = element.querySelector('.opt-indicator');
+            
+            if (q.type === 'PG' || q.type === 'BS') {
+                document.querySelectorAll('.option-node').forEach(opt => {
+                    opt.classList.remove('bg-emerald-50', 'border-emerald-500');
+                    opt.querySelector('.opt-indicator').classList.remove('bg-emerald-500', 'text-white');
+                });
+                
+                selectedOptions = [idx];
+                element.classList.add('border-emerald-500', 'bg-emerald-50');
+                indicator.classList.add('bg-emerald-500', 'text-white');
+            } else {
+                if (selectedOptions.includes(idx)) {
+                    selectedOptions = selectedOptions.filter(i => i !== idx);
+                    element.classList.remove('border-emerald-500', 'bg-emerald-50');
+                    indicator.classList.remove('bg-emerald-500', 'text-white');
+                } else {
+                    selectedOptions.push(idx);
+                    element.classList.add('border-emerald-500', 'bg-emerald-50');
+                    indicator.classList.add('bg-emerald-500', 'text-white');
+                }
+            }
+
+            const nextBtn = document.getElementById('next-btn');
+            if (selectedOptions.length > 0) {
+                nextBtn.disabled = false;
+                nextBtn.innerText = currentQuestion === questions.length - 1 ? "SELESAI" : "BERIKUTNYA";
+                nextBtn.className = "w-full md:w-auto px-10 py-4 bg-emerald-600 text-white font-bold rounded-2xl hover:bg-emerald-700 shadow-lg shadow-emerald-200 transition-all active:scale-95";
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.className = "w-full md:w-auto px-10 py-4 bg-slate-200 text-slate-400 font-bold rounded-2xl cursor-not-allowed";
+            }
+        }
+
+        function handleNext() {
+            const q = questions[currentQuestion];
+            let isCorrect = false;
+
+            if (q.type === 'PG' || q.type === 'BS') {
+                if (selectedOptions[0] === q.answer) isCorrect = true;
+            } else if (q.type === 'PGK') {
+                if (selectedOptions.length === q.answer.length && 
+                    selectedOptions.every(val => q.answer.includes(val))) {
+                    isCorrect = true;
+                }
+            }
+
+            if (isCorrect) {
+                correctAnswers++;
+                score += (100 / questions.length);
+            }
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const finalScore = Math.round(score);
+            document.getElementById('final-score').innerText = finalScore;
+            document.getElementById('correct-count').innerText = correctAnswers;
+            document.getElementById('wrong-count').innerText = questions.length - correctAnswers;
+            
+            const circlePath = document.getElementById('score-circle-path');
+            circlePath.setAttribute('stroke-dasharray', `${finalScore}, 100`);
+        }
+    </script>
+</body>
+</html>
